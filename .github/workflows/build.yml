@@ -1,0 +1,41 @@
+name: Build YouTube VOT Android 16 APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl unzip python3
+
+      - name: Build and validate APK
+        run: |
+          chmod +x rebuild.sh
+          ./rebuild.sh
+
+      - name: Upload APK and build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: YouTube-VOT-Android16-v3
+          path: |
+            YouTube-VOT-Android16-v3.apk
+            work/build-report.json
+          if-no-files-found: error
+          retention-days: 14
