@@ -1,0 +1,1 @@
+background_hooks=2 sponsorblock_time_hooks=3 sponsorblock_video_hooks=2 video_ad_hooks=8 swipe_activity=1 added_defaults=4

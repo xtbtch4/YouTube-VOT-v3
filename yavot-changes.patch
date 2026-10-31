@@ -1,0 +1,54 @@
+diff --git a/extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/yandexvot/YandexVoiceOverTranslationPatch.java b/extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/yandexvot/YandexVoiceOverTranslationPatch.java
+index 62f78c8..2c94b87 100644
+--- a/extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/yandexvot/YandexVoiceOverTranslationPatch.java
++++ b/extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/yandexvot/YandexVoiceOverTranslationPatch.java
+@@ -1116,6 +1116,8 @@ public class YandexVoiceOverTranslationPatch {
+     }
+ 
+     public static void pauseAudio() {
++        // Local change, Codex 2026-10-06: stop periodic volume enforcement while paused.
++        YandexVotOriginalVolumePatch.clearAudioMultiplier();
+         MediaPlayer mp = mediaPlayer.get();
+         if (mp != null) {
+             try {
+diff --git a/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/YandexVotSettings.java b/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/YandexVotSettings.java
+index 8ccaf11..7e6f521 100644
+--- a/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/YandexVotSettings.java
++++ b/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/YandexVotSettings.java
+@@ -12,7 +12,7 @@ import app.morphe.extension.shared.settings.preference.SeekBarPreference.SeekBar
+ 
+ public final class YandexVotSettings {
+     public static final BooleanSetting YANDEX_VOT_ENABLED =
+-            new BooleanSetting("morphe_yandex_vot_enabled", FALSE);
++            new BooleanSetting("morphe_yandex_vot_enabled", TRUE);
+     public static final StringSetting YANDEX_VOT_TIMER_POSITION =
+             new StringSetting("morphe_yandex_vot_timer_position", "inside", false, parent(YANDEX_VOT_ENABLED));
+     public static final BooleanSetting YANDEX_VOT_PROGRESS_RING_ENABLED =
+diff --git a/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/preference/YandexVotOAuthPreference.java b/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/preference/YandexVotOAuthPreference.java
+index 7d6a400..69c22a5 100644
+--- a/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/preference/YandexVotOAuthPreference.java
++++ b/extensions/youtube/src/main/java/app/morphe/extension/youtube/settings/preference/YandexVotOAuthPreference.java
+@@ -167,21 +167,9 @@ public class YandexVotOAuthPreference extends Preference implements Preference.O
+      * Dialog shown when the user is NOT signed in.
+      * Offers two options: "Sign in with Yandex" (WebView) or "Enter token manually".
+      */
++    // Local change, Codex 2026-10-06: token entry without third-party browser auth.
+     private void showAuthMethodDialog() {
+-        Context context = getContext();
+-
+-        CustomDialog.create(
+-                context,
+-                str("morphe_yandex_vot_oauth_auth_method_title"),
+-                str("morphe_yandex_vot_oauth_auth_method_message"),
+-                null,
+-                str("morphe_yandex_vot_oauth_sign_in_button"),
+-                () -> openWebViewAuth(context),
+-                () -> { /* Cancel — do nothing */ },
+-                str("morphe_yandex_vot_oauth_enter_manually_button"),
+-                () -> showManualTokenDialog(context),
+-                false
+-        ).first.show();
++        showManualTokenDialog(getContext());
+     }
+ 
+     /**

@@ -1,0 +1,1 @@
+dark_startup_configs=3 external_download_defaults=2 download_hooks=1 dark_animation=true

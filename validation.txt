@@ -1,0 +1,1 @@
+classes=57187 duplicate_classes=0 pause_fix=true manual_token=true addon_registration=true changed_defaults=4
